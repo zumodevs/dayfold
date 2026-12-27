@@ -1,0 +1,40 @@
+{
+  "name": "dayfold",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:browser": "node scripts/browser.mjs",
+    "site": "node scripts/site.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "tauri": "tauri",
+    "format": "prettier --write src tests scripts trailer index.html vite.config.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5",
+    "@tauri-apps/api": "^2",
+    "framer-motion": "^12",
+    "lucide-react": "^0.577.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "simple-icons": "^13.21.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "marked": "^18.4.4",
+    "playwright": "^1",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^6",
+    "vite": "^8",
+    "vitest": "^4"
+  }
+}
