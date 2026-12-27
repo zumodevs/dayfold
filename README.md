@@ -32,7 +32,7 @@ Open [**Releases**](https://github.com/zumodevs/dayfold/releases/latest) and dow
 4. Press **Ctrl K** to search. Select an entry to read its archived context. Move over the year to magnify it, click a day or drag across a period to open it.
 5. In **Digital Wrapped**, choose a year and control the visible figures before saving a PNG. The app never publishes it.
 
-**0.4.0 is a Windows-first preview.** Local builds are unsigned. The macOS and Linux recipes are experimental. Fixture-based tests do not establish coverage of every account, language or archive revision. No independent audit has taken place.
+**0.4.0 is a Windows-first preview.** Local builds are unsigned. The macOS and Linux packages are built by GitHub Actions and nobody has tried them yet. Fixture-based tests do not establish coverage of every account, language or archive revision. No independent audit has taken place.
 
 ## What is it for?
 
