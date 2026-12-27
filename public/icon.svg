@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+  <title>Dayfold</title>
+  <defs>
+    <linearGradient id="a" x2="0" y2="1"><stop stop-color="#ffc6a3"/><stop offset="1" stop-color="#ffb185"/></linearGradient>
+    <linearGradient id="b" x2="0" y2="1"><stop stop-color="#ffa06a"/><stop offset="1" stop-color="#ff8646"/></linearGradient>
+    <linearGradient id="c" x2="0" y2="1"><stop stop-color="#ff6c2d"/><stop offset="1" stop-color="#e5400a"/></linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M6 11a6 6 0 0 1 6-6h20a27 27 0 0 1 0 54H12a6 6 0 0 1-6-6z"/>
+  <path fill="url(#b)" d="M6 22a6 6 0 0 1 6-6h20a21.500 21.500 0 0 1 0 43H12a6 6 0 0 1-6-6z"/>
+  <path fill="url(#c)" d="M6 33a6 6 0 0 1 6-6h20a16 16 0 0 1 0 32H12a6 6 0 0 1-6-6z"/>
+</svg>

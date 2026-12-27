@@ -1,0 +1,1 @@
+[{"id":"demo","title":"Garden plan","mapping":{"a":{"message":{"author":{"role":"user"},"create_time":1741453000,"content":{"parts":["How do I plant basil?"]}}},"b":{"message":{"author":{"role":"assistant"},"create_time":1741453002,"content":{"parts":["Pick a sunny location."]}}}}}]

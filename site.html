@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keep your history from 15 apps, WhatsApp to Spotify, in one private archive on your computer. A free, open-source app for Windows.">
+  <title>Dayfold — Your digital life belongs to you.</title>
+  <link rel="icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/site.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="#top" class="brand"><img src="./assets/icon.svg" width="36" height="36" alt="">Dayfold</a>
+      <nav id="links" aria-label="Menu">
+        <a href="#tour" data-fr="Découvrir">Product</a>
+        <a href="#privacy" data-fr="Confidentialité">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="./README.md" id="repo"><span data-fr="Documentation">Docs</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+      </nav>
+      <div class="actions">
+        <label class="locale">
+         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-5.8 5-5.8 14 0 19 5.8-5 5.8-14 0-19Z"/></svg>
+         <select aria-label="Language / Langue"><option value="en">EN</option><option value="fr">FR</option></select>
+        </label>
+        <a class="btn mini" data-install href="#download"><span data-fr="Télécharger">Download</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
+        <button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero wrap">
+      <div class="copy">
+        <h1><span data-fr="Votre vie en ligne.">Your digital life.</span><em data-fr="Elle vous appartient.">Yours to keep.</em></h1>
+        <p data-fr="Rassemblez 15 applis, de WhatsApp à Spotify, dans une archive privée sur votre ordinateur.">Bring 15 apps, from WhatsApp to Spotify, into one private archive on your computer.</p>
+        <div class="cta">
+          <a class="btn" id="installer" data-install href="#download"><svg viewBox="0 0 20 20" fill="currentColor" stroke="none" aria-hidden="true"><path d="M1 1h8.2v8.2H1zm9.8 0H19v8.2h-8.2zM1 10.8h8.2V19H1zm9.8 0H19V19h-8.2z"/></svg><span data-fr="Télécharger pour Windows">Download for Windows</span></a>
+          <a class="btn secondary demo" href="./index.html"><span data-fr="Essayer la démo">Try the demo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-fr="Gratuit et open source. Aucun compte requis.">Free and open source. No account required.</span></div>
+      </div>
+      <img class="folder" src="./assets/folder.webp" width="1402" height="1122" fetchpriority="high" alt="">
+    </section>
+    <section class="tour" id="tour" aria-label="Dayfold">
+      <div class="window">
+        <button class="enlarge" aria-label="Expand preview" data-label="Agrandir l’aperçu">
+          <img id="shot" src="./docs/screenshots/overview.png" width="1440" height="1000" alt="Dayfold">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span>
+        </button>
+      </div>
+      <div class="tools" role="group" aria-label="Views" data-label="Vues">
+        <button data-view="overview" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="10" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><rect x="3" y="17" width="7" height="4" rx="1"/><rect x="14" y="13" width="7" height="8" rx="1"/></svg><span data-fr="Aperçu">Overview</span></button>
+        <button data-view="search" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span data-fr="Recherche">Search</span></button>
+        <button data-view="timeline" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-fr="Chronologie">Timeline</span></button>
+        <button data-view="wrapped" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8Zm9-2v6m-3-3h6"/></svg><span>Wrapped</span></button>
+      </div>
+      <p class="caption" aria-live="polite"></p>
+    </section>
+    <section class="wrap info" id="privacy">
+      <h2><span data-fr="Vos données restent">Your data stays</span> <em data-fr="chez vous.">with you.</em></h2>
+      <div class="explain">
+        <p data-fr="Demandez vos exports aux plateformes, puis ouvrez les ZIP dans Dayfold. Vos messages et l’index de recherche sont chiffrés sur votre ordinateur avec SQLCipher.">Request your exports from each platform, then open the ZIPs in Dayfold. SQLCipher encrypts your messages and the search index on your computer.</p>
+        <p data-fr="Une fois l’import terminé, vous pouvez couper Internet. Vos recherches, vos statistiques et la création de vos cartes fonctionnent hors ligne.">Once your files are in, you can disconnect. Search, statistics, and your yearly recap all work offline.</p>
+        <a class="textlink" href="./SECURITY.md"><span data-fr="Lire les engagements de confidentialité">Read the security notes</span> ↗</a>
+      </div>
+    </section>
+    <section class="wrap info" id="faq">
+      <h2 data-fr="Questions fréquentes">Questions</h2>
+      <div class="questions">
+        <details id="download"><summary data-fr="Comment installer Dayfold ?">How do I install Dayfold?</summary><p data-fr="La version 0.4.0 pour Windows 10 et 11 x64 est non signée. Vérifiez la provenance et le SHA-256 du fichier avant de lancer l’installateur. Les versions macOS et Linux sont expérimentales.">The Windows 10 and 11 x64 preview (v0.4.0) is unsigned. Verify the source and SHA-256 before running the installer. macOS and Linux builds are experimental.</p><a class="textlink" href="./docs/install.md" data-fr="Guide d’installation ↗">Installation guide ↗</a> <a class="textlink checksum" hidden href="#download">SHA-256 ↗</a></details>
+        <details><summary data-fr="Quelles données puis-je retrouver ?">What can I search?</summary><p data-fr="Vos messages, vos discussions avec des IA, vos écoutes, vos vidéos vues et vos posts, depuis 15 applis. Les pièces jointes sont référencées par leur nom ou leur lien. Le contenu exact dépend de chaque export.">Messages, AI chats, plays, watched videos and posts from 15 apps. You can also find attachment names and links when they're in your export. Coverage varies by platform.</p><a class="textlink" href="./docs/connectors.md" data-fr="Formats compatibles ↗">Supported formats ↗</a></details>
+        <details><summary data-fr="Puis-je essayer sans importer mes données ?">Can I try it without importing anything?</summary><p data-fr="Oui. La démo fonctionne dans votre navigateur avec des données fictives. Seule l’application de bureau peut importer vos fichiers.">Yes. The browser demo uses fictional records. Personal imports are only available in the desktop app.</p><a class="textlink demo" href="./index.html" data-fr="Ouvrir la démo →">Explore the demo →</a></details>
+        <details><summary data-fr="Que se passe-t-il si je perds ma phrase secrète ?">What if I lose my passphrase?</summary><p data-fr="Dayfold ne conserve aucune copie de votre phrase secrète et ne peut pas la réinitialiser. Gardez-la dans un endroit sûr et conservez une sauvegarde de vos exports.">Dayfold keeps no recovery copy of your passphrase. Store it somewhere safe and keep a backup of your original exports.</p></details>
+        <details><summary data-fr="Comment supprimer mes données ?">How can I delete my data?</summary><p data-fr="Dans Confidentialité, vous pouvez effacer une plateforme ou le coffre entier. Vos ZIP d’origine et les images que vous avez exportées restent sous votre contrôle.">In Privacy, remove one platform or delete the entire vault. Original ZIP files and exported images remain yours to manage.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#top"><img width="30" height="30" src="./assets/icon.svg" alt="">Dayfold</a><a href="./docs/fr.md">Français</a><a href="./README.md">English</a><a href="./CONTRIBUTING.md" data-fr="Contribuer">Contribute</a><a href="./LICENSE">MIT</a></footer>
+  <dialog><button class="close" aria-label="Close preview" data-label="Fermer l’aperçu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><img alt="Dayfold"></dialog>
+</body></html>
