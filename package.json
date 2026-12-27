@@ -33,7 +33,7 @@
     "playwright": "^1",
     "prettier": "^3",
     "tailwindcss": "^4",
-    "typescript": "^6",
+    "typescript": "^7",
     "vite": "^8",
     "vitest": "^4"
   }
