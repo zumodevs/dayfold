@@ -20,7 +20,7 @@
     "lucide-react": "^0.577.0",
     "react": "^19",
     "react-dom": "^19",
-    "simple-icons": "^13.21.0"
+    "simple-icons": "^16.41.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4",
