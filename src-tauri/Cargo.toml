@@ -17,7 +17,7 @@ rusqlite = {version = "0.44", features = ["bundled-sqlcipher"] }
 zip = {version="9.10.1", default-features=false, features= ["deflate-flate2-zlib-rs"] }
 csv = "1"
 regex = "1"
-rfd = "0.17"
+rfd = "0.18"
 zeroize = "1"
 
 [features]
