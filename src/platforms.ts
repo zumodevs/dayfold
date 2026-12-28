@@ -138,8 +138,8 @@ export const platforms: Record<Source, Platform> = {
     color: null,
     file: "user_data_tiktok.json",
     guide: [
-      "Settings → Account → Download your data. Select JSON, request the file, then come back to the Download tab.",
-      "Paramètres → Compte → Télécharger tes données. Choisissez JSON, demandez le fichier puis revenez dans l’onglet Télécharger.",
+      "Settings → Account → Download your data. Select JSON or TXT, request the file, then come back to the Download tab.",
+      "Paramètres → Compte → Télécharger tes données. Choisissez JSON ou TXT, demandez le fichier puis revenez dans l’onglet Télécharger.",
     ],
   },
   Reddit: {

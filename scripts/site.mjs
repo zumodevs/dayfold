@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir, copyFile, cp } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 const out = "site-dist/";
-const installer = "Dayfold_0.4.0_x64-setup.exe";
+const installer = "Dayfold_0.4.2_x64-setup.exe";
 const local = "src-tauri/target/release/bundle/nsis/" + installer;
 const font =
   "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2";

@@ -6,7 +6,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { animate, motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import {
   amount,
@@ -21,12 +21,12 @@ import {
   type Source,
   type Summary,
 } from "./model";
-import { Brand, useText } from "./ui";
+import { Brand, useStill, useText } from "./ui";
 
 /** Counts from the previous figure to the next one. */
 export function Count({ value }: { value: number }) {
   const { number } = useText(),
-    still = useReducedMotion(),
+    still = useStill(),
     ref = useRef<HTMLSpanElement>(null),
     last = useRef(0);
   const text = (n: number) => number(n, value < 10 ? 1 : 0);
@@ -135,7 +135,7 @@ export function River({
   pick: (from: string, to: string) => void;
 }) {
   const { t, date, number, metric: names } = useText(),
-    still = useReducedMotion();
+    still = useStill();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [day, hover] = useState<number | null>(null),
     [start, drag] = useState<number | null>(null);

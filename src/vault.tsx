@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { sources, type Summary } from "./model";
 import { Fold, WindowControls } from "./chrome";
-import { Brand, errorText, Logo, Modal, useText, type Lang } from "./ui";
+import { Brand, errorText, Logo, Modal, Spin, useText, type Lang } from "./ui";
 export type Folder = string | null;
 export function Language({ set }: { set: (l: Lang) => void }) {
   const { lang, t } = useText();
@@ -63,7 +63,7 @@ export function Welcome({
         <Language set={language} />
         <WindowControls />
       </header>
-      <Fold open={busy ? 1 : (2 - step) / 2} />
+      <Fold open={busy ? 1 : (2 - step) / 2} busy={busy} />
       <section className="step" key={step}>
         {!exists && step > 0 && (
           <button className="textBtn" onClick={() => next(step - 1)}>
@@ -204,10 +204,10 @@ export function Welcome({
               />
             )}
             {error && <p role="alert">{error}</p>}
-            <button className="primary" disabled={busy}>
-              <LockKeyhole size={17} />
+            <button className="primary" disabled={busy} aria-busy={busy}>
+              {busy ? <Spin /> : <LockKeyhole size={17} />}
               {busy
-                ? "…"
+                ? t("Opening…", "Ouverture…")
                 : exists
                   ? t("Unlock", "Déverrouiller")
                   : t("Create vault", "Créer le coffre")}
@@ -397,8 +397,16 @@ export function Privacy({
                 "Les données sélectionnées et leur index seront supprimés. Les fichiers d’origine seront conservés. Action irréversible.",
               )}
             </p>
-            <button disabled={busy} className="outline danger" onClick={erase}>
-              {t("Confirm deletion", "Confirmer la suppression")}
+            <button
+              disabled={busy}
+              aria-busy={busy}
+              className="outline danger"
+              onClick={erase}
+            >
+              {busy && <Spin />}
+              {busy
+                ? t("Deleting…", "Suppression…")
+                : t("Confirm deletion", "Confirmer la suppression")}
             </button>
           </Modal>
         )}

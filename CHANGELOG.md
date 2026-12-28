@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2
+
+- Large archives open at once. The figures of the overview are computed in one pass and kept inside the encrypted vault. With 512,110 records, they took 7 seconds at each opening. They now take less than a second the first time, then a few milliseconds.
+- Imports of large files take about half the time.
+- Loading screens, buttons and the import bar keep moving while Dayfold works, even when animations are turned off in Windows. The import bar also says when records are being saved.
+- New setting to turn animations on or off, whatever the system says.
+- TikTok: the TXT export is now read, in a ZIP or gathered in one JSON file. It brings direct messages, group chats, comments and watch history.
+- TikTok: a conversation without a name no longer cancels the whole import.
+- TikTok: files up to 256 MB, with progress during long imports.
+
 ## 0.4.0
 
 - New logo: three stacked sheets forming a D. The first screen shows it as glass in the window and it flies into the app.

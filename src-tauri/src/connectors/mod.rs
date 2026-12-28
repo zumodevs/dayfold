@@ -48,6 +48,7 @@ pub struct Progress {
 struct Import<'a> {
     db: &'a Connection,
     progress: Progress,
+    rows: usize,
     cancel: &'a AtomicBool,
     notify: &'a dyn Fn(Progress),
 }
@@ -61,6 +62,10 @@ impl Import<'_> {
     }
     fn save(&mut self, uid: &str, row: Entry) -> Result<()> {
         self.check()?;
+        self.rows += 1;
+        if self.rows % 2000 == 0 {
+            (self.notify)(self.progress.clone())
+        }
         if row.save(self.db, uid)? == 1 {
             let p = &mut self.progress;
             p.added += 1;
@@ -221,6 +226,7 @@ fn detect(name: &str, archive: &str) -> Option<Format> {
         "result.json" => Some(Format::Telegram),
         "chat_history.json" => Some(Format::Snapchat),
         "user_data_tiktok.json" | "user_data.json" => Some(Format::Tiktok),
+        s if tiktok::is_text(s) => Some(Format::Tiktok),
         "watch-history.json" | "myactivity.json" => Some(Format::Google),
         s if s.starts_with("monactivit") && s.ends_with(".json") => Some(Format::Google),
         "comments.csv" | "posts.csv" | "chat_history.csv" | "messages_archive.csv" => {
@@ -400,8 +406,12 @@ fn process(
             snapchat::parse(json(&b)?, job)?
         }
         Format::Tiktok => {
-            let b = load(reader, 64 * MIB, size, job)?;
-            tiktok::parse(&json(&b)?, "", job)?
+            let b = load(reader, 256 * MIB, size, job)?;
+            if name.to_ascii_lowercase().ends_with(".txt") {
+                tiktok::text(name, &String::from_utf8_lossy(&b), job)?
+            } else {
+                tiktok::read(&json(&b)?, job)?
+            }
         }
         Format::Telegram => telegram::parse(&load(reader, 256 * MIB, size, job)?, job)?,
         Format::X => x::parse(&load(reader, 64 * MIB, size, job)?, job)?,
@@ -585,6 +595,7 @@ pub fn run(
     let mut job = Import {
         db: &tx,
         progress: Progress::default(),
+        rows: 0,
         cancel,
         notify,
     };
@@ -611,6 +622,10 @@ pub fn run(
     job.check()?;
     if job.progress.added + job.progress.duplicates == 0 {
         return Err("empty");
+    }
+    if job.progress.added > 0 {
+        super::summary::prepare(&tx)?;
+        job.check()?;
     }
     let result = job.progress;
     tx.commit().map_err(|_| "database")?;

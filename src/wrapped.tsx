@@ -1,10 +1,10 @@
 import { sheets } from "./chrome";
 import { useEffect, useRef, useState } from "react";
-import { animate, useReducedMotion } from "framer-motion";
+import { animate } from "framer-motion";
 import { invoke } from "@tauri-apps/api/core";
 import { Download, ShieldCheck } from "lucide-react";
 import { desktop, metrics, months, totals, type Summary } from "./model";
-import { errorText, useText } from "./ui";
+import { errorText, useStill, useText } from "./ui";
 export function Wrapped({
   year,
   s,
@@ -50,7 +50,7 @@ export function Wrapped({
       .reduce((count, b) => count + b.n, 0),
   }));
   const paint = useRef<(grow: number) => void>(() => {}),
-    still = useReducedMotion();
+    still = useStill();
   function draw(grow: number) {
     const ctx = ref.current!.getContext("2d")!;
     ctx.fillStyle = "#1c1c19";

@@ -32,7 +32,7 @@ Open [**Releases**](https://github.com/zumodevs/dayfold/releases/latest) and dow
 4. Press **Ctrl K** to search. Select an entry to read its archived context. Move over the year to magnify it, click a day or drag across a period to open it.
 5. In **Digital Wrapped**, choose a year and control the visible figures before saving a PNG. The app never publishes it.
 
-**0.4.0 is a Windows-first preview.** Local builds are unsigned. The Linux package is built by GitHub Actions and nobody has tried it yet. There is no macOS package for now. Fixture-based tests do not establish coverage of every account, language or archive revision. No independent audit has taken place.
+**0.4.2 is a Windows-first preview.** Local builds are unsigned. The Linux package is built by GitHub Actions and nobody has tried it yet. There is no macOS package for now. Fixture-based tests do not establish coverage of every account, language or archive revision. No independent audit has taken place.
 
 ## What is it for?
 
@@ -50,7 +50,7 @@ Open [**Releases**](https://github.com/zumodevs/dayfold/releases/latest) and dow
 | Claude | Conversations with text and attachment names | Artifacts and projects are omitted. |
 | Gemini, YouTube | Google Takeout activity in JSON | Gemini prompts are separate records. Only watched videos are read for YouTube. |
 | WhatsApp | Chats exported from the phone as text | Times use this computer’s time zone. |
-| Instagram, Messenger, Telegram, Snapchat, TikTok | Message history in JSON, TikTok watch history and comments | Media files are referenced by name. |
+| Instagram, Messenger, Telegram, Snapchat, TikTok | Message history in JSON (JSON or TXT for TikTok), TikTok watch history and comments | Media files are referenced by name. |
 | Netflix, Reddit, X | Viewing activity, posts, comments and messages | X identifies people in messages by number only. |
 | Spotify | Standard and extended audio history, play duration, artist or show | A play is a row in the export, including short plays. No audio files are downloaded. |
 

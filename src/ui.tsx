@@ -3,16 +3,20 @@ import {
   useContext,
   useEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
 import { motion, useIsPresent } from "framer-motion";
 import { platforms } from "./platforms";
 import { ChevronRight, X, LoaderCircle, Paperclip } from "lucide-react";
-import { WindowControls } from "./chrome";
+import { sheets, WindowControls } from "./chrome";
 import type { Entry, Metric, Source } from "./model";
 export type Lang = "en" | "fr";
 export const Locale = createContext<Lang>("en");
+/** True when animations are off. Signs of work in progress keep moving. */
+export const Still = createContext(false);
+export const useStill = () => useContext(Still);
 export function useText() {
   const lang = useContext(Locale);
   const t = (en: string, fr: string) => (lang === "fr" ? fr : en);
@@ -97,12 +101,85 @@ export function Logo({ fly }: { fly?: boolean }) {
     </div>
   );
 }
+/** The logo at work: its sheets lift in turn while something is read. */
+export function Sheets({ busy }: { busy: boolean }) {
+  return (
+    <svg
+      className={"sheetsIcon" + (busy ? " work" : "")}
+      viewBox="0 0 64 64"
+      aria-hidden
+    >
+      {sheets.map((d, i) => (
+        <path key={d} d={d} fill={["#ffbd96", "#ff9358", "#f4551c"][i]} />
+      ))}
+    </svg>
+  );
+}
+export const Spin = () => (
+  <LoaderCircle size={17} className="animate-spin work" />
+);
+function Waiting() {
+  const { t } = useText(),
+    [long, set] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(set, 2500, true);
+    return () => clearTimeout(timer);
+  }, []);
+  return long
+    ? t(
+        "Large archive, still reading…",
+        "Grosse archive, lecture toujours en cours…",
+      )
+    : t("Loading…", "Chargement…");
+}
 export function Busy() {
-  const { t } = useText();
   return (
     <div className="busy" role="status">
-      <LoaderCircle className="animate-spin" />
-      {t("Loading…", "Chargement…")}
+      <Sheets busy />
+      <Waiting />
+    </div>
+  );
+}
+/** The shape of the overview while its figures arrive. */
+export function Skeleton() {
+  return (
+    <div className="skeleton" role="status">
+      <p>
+        <Sheets busy />
+        <Waiting />
+      </p>
+      <div className="work" aria-hidden>
+        {[0, 1, 2, 3].map((i) => (
+          <i key={i} style={{ "--i": i } as CSSProperties} />
+        ))}
+      </div>
+      <div className="work" aria-hidden>
+        {Array.from({ length: 64 }, (_, i) => (
+          <i
+            key={i}
+            style={
+              {
+                "--i": i,
+                "--h":
+                  0.3 + 0.5 * Math.abs(Math.sin(i * 0.31) * Math.cos(i * 1.7)),
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+/** Without a value, the bar shows that work goes on without a known end. */
+export function Bar({ label, value }: { label: string; value?: number }) {
+  return (
+    <div
+      className="track work"
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={value === undefined ? undefined : Math.round(value * 100)}
+    >
+      <i style={{ width: value === undefined ? "100%" : value * 100 + "%" }} />
     </div>
   );
 }

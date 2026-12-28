@@ -882,22 +882,35 @@ dialog::backdrop {
   color: var(--accent);
 }
 
-progress {
-  appearance: none;
-  width: 100%;
+.track {
   height: 8px;
-  border: 0;
-}
-
-progress::-webkit-progress-bar {
+  border-radius: 8px;
+  overflow: hidden;
   background: var(--hover);
-  border-radius: 8px;
 }
-
-progress::-webkit-progress-value {
-  background: var(--fold);
+.track i {
+  display: block;
+  position: relative;
+  height: 100%;
   border-radius: 8px;
+  background: var(--fold);
+  overflow: hidden;
   transition: width 0.3s var(--ease);
+}
+.track i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #ffffffa6, transparent);
+  animation: glide 1.4s ease-in-out infinite;
+}
+@keyframes glide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 /* Wrapped and settings */
 .wrapped {
@@ -1914,14 +1927,13 @@ dialog {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::after,
-  *::before,
-  ::view-transition-new(root) {
-    transition: none !important;
-    animation: none !important;
-  }
+/* Animations are off. Signs of work in progress keep moving, or the app looks frozen. */
+.still *:not(.work, .work *),
+.still *:not(.work, .work *)::after,
+.still *:not(.work, .work *)::before,
+.still::view-transition-new(root) {
+  transition: none !important;
+  animation: none !important;
 }
 
 /* Detection */
@@ -2059,6 +2071,85 @@ dialog {
 .sheetsIcon {
   width: 46px;
   overflow: visible;
+}
+.sheetsIcon.work path {
+  animation: lift 1.3s ease-in-out infinite;
+}
+.sheetsIcon.work path:nth-child(1) {
+  --y: -12px;
+  animation-delay: 0.24s;
+}
+.sheetsIcon.work path:nth-child(2) {
+  --y: -7px;
+  animation-delay: 0.12s;
+}
+.sheetsIcon.work path:nth-child(3) {
+  --y: -2px;
+}
+@keyframes lift {
+  50% {
+    transform: translateY(var(--y));
+  }
+}
+.fold.work svg {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-3%) scale(1.03);
+  }
+}
+/* The overview before its figures. Shown late enough to never flash. */
+.skeleton {
+  display: grid;
+  gap: 34px;
+  animation: rise 0.4s 0.15s backwards;
+}
+.skeleton p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--sub);
+}
+.skeleton .sheetsIcon {
+  width: 30px;
+}
+.skeleton > div {
+  display: flex;
+  gap: 34px;
+}
+.skeleton > div i {
+  width: 104px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--line);
+  animation: pulse 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.12s);
+}
+.skeleton > div:last-child {
+  height: 220px;
+  gap: 5px;
+  align-items: flex-end;
+}
+.skeleton > div:last-child i {
+  flex: 1;
+  width: auto;
+  height: calc(var(--h) * 100%);
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+  animation-name: swell;
+  animation-delay: calc(var(--i) * 0.035s - 3s);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes swell {
+  50% {
+    transform: scaleY(0.45);
+    background: var(--bar);
+  }
 }
 .finds {
   display: grid;

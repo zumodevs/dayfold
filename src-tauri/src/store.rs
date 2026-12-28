@@ -24,7 +24,7 @@ pub fn open(path: &Path, key: &str) -> Result<Connection> {
         .query_row("PRAGMA cipher_version", [], |row| row.get(0))
         .db()?;
     db.execute_batch(
-        "PRAGMA temp_store=MEMORY; PRAGMA secure_delete=ON; PRAGMA journal_mode=DELETE;
+        "PRAGMA temp_store=MEMORY; PRAGMA cache_size=-65536; PRAGMA secure_delete=ON; PRAGMA journal_mode=DELETE;
  SELECT count(*) FROM sqlite_master;",
     )
     .map_err(|_| "key")?;
@@ -64,6 +64,14 @@ pub fn open(path: &Path, key: &str) -> Result<Connection> {
         )
         .db()?;
     }
+    // Version 3 keeps the figures of the overview.
+    if version < 3 {
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS figures(year TEXT PRIMARY KEY, stamp TEXT NOT NULL, body TEXT NOT NULL);
+ PRAGMA user_version=3;",
+        )
+        .db()?;
+    }
     Ok(db)
 }
 pub fn imported(db: &Connection, mark: &str) -> Result<bool> {
@@ -83,9 +91,10 @@ pub fn erase(db: &mut Connection, source: &str) -> Result<()> {
     tx.execute("DELETE FROM events WHERE source=?", [source])
         .db()?;
     tx.execute("DELETE FROM imports", []).db()?;
+    super::summary::forget(&tx)?;
     tx.commit().db()
 }
-#[derive(Default, Serialize, Debug)]
+#[derive(Default, Serialize, Deserialize, Debug)]
 pub struct Entry {
     pub id: i64,
     pub source: String,
@@ -102,7 +111,7 @@ pub struct Entry {
     pub person: String,
 }
 impl Entry {
-    fn read(row: &Row) -> rusqlite::Result<Self> {
+    pub fn read(row: &Row) -> rusqlite::Result<Self> {
         Ok(Self {
             id: row.get(0)?,
             source: row.get(1)?,
@@ -244,7 +253,7 @@ pub fn search(db: &Connection, q: Query, anchor: i64) -> Result<Page> {
     rows.truncate(30);
     Ok(Page { rows, page, more })
 }
-fn collect<T>(
+pub fn collect<T>(
     db: &Connection,
     sql: &str,
     args: impl rusqlite::Params,
@@ -308,108 +317,6 @@ pub fn export(db: &Connection, q: Query, out: impl std::io::Write) -> Result<usi
         return Err("empty");
     }
     Ok(n)
-}
-#[derive(Serialize)]
-struct Day {
-    day: String,
-    source: String,
-    kind: String,
-    n: i64,
-    ms: Option<i64>,
-    threads: i64,
-}
-#[derive(Serialize)]
-struct Rank {
-    name: String,
-    n: i64,
-}
-#[derive(Serialize)]
-pub struct Summary {
-    years: Vec<String>,
-    days: Vec<Day>,
-    /// Weekday from Sunday, hour, count. Local time of this computer.
-    hours: Vec<(i64, i64, i64)>,
-    pub threads: i64,
-    artists: Vec<Rank>,
-    channels: Vec<Rank>,
-    pub first: Option<Entry>,
-}
-pub fn summary(db: &Connection, year: String) -> Result<Summary> {
-    use rusqlite::OptionalExtension;
-    let years = collect(
-        db,
-        "SELECT DISTINCT substr(date,1,4) FROM events ORDER BY 1 DESC",
-        [],
-        |r| r.get(0),
-    )?;
-    let end = format!("{year}~");
-    let days = collect(
-        db,
-        "SELECT substr(date,1,10), source, kind, count(*),
-            CASE WHEN count(ms)=count(*) THEN sum(ms) END,
-            count(DISTINCT CASE WHEN kind='message' AND thread NOT LIKE 'loose-%' THEN thread END)
-         FROM events WHERE date>=? AND date<? GROUP BY 1,2,3 ORDER BY 1",
-        params![year, end],
-        |r| {
-            Ok(Day {
-                day: r.get(0)?,
-                source: r.get(1)?,
-                kind: r.get(2)?,
-                n: r.get(3)?,
-                ms: r.get(4)?,
-                threads: r.get(5)?,
-            })
-        },
-    )?;
-    let hours = collect(
-        db,
-        "SELECT CAST(strftime('%w',date,'localtime') AS INTEGER),
-            CAST(strftime('%H',date,'localtime') AS INTEGER), count(*)
-         FROM events WHERE date>=? AND date<? GROUP BY 1,2",
-        params![year, end],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-    )?;
-    // A conversation can span days, so daily totals cannot be summed.
-    let threads = db
-        .query_row(
-            "SELECT count(*) FROM (SELECT DISTINCT source,thread FROM events
-          WHERE date>=? AND date<? AND kind='message' AND thread NOT LIKE 'loose-%')",
-            params![year, end],
-            |r| r.get(0),
-        )
-        .db()?;
-    let rank = |kind: &str| {
-        collect(
-            db,
-            "SELECT author,count(*) FROM events
-         WHERE kind=? AND date>=? AND date<? AND author!=''
-         GROUP BY author ORDER BY 2 DESC,1 LIMIT 5",
-            params![kind, year, end],
-            |r| {
-                Ok(Rank {
-                    name: r.get(0)?,
-                    n: r.get(1)?,
-                })
-            },
-        )
-    };
-    let first = db
-        .query_row(
-            "SELECT * FROM events WHERE date>=? AND date<? ORDER BY date,id LIMIT 1",
-            params![year, end],
-            Entry::read,
-        )
-        .optional()
-        .db()?;
-    Ok(Summary {
-        years,
-        days,
-        hours,
-        threads,
-        artists: rank("play")?,
-        channels: rank("watch")?,
-        first,
-    })
 }
 #[derive(Serialize)]
 pub struct Person {

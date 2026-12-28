@@ -79,7 +79,11 @@ fn confirm(kind: Format, name: &str, head: &str) -> Option<&'static str> {
         Format::Tiktok => (name.to_lowercase().contains("tiktok")
             || has("\"VideoList\"")
             || has("\"Chat History")
-            || has("\"Direct Message"))
+            || has("\"Direct Message")
+            || head.starts_with(">>> Chat History with ")
+            || head.starts_with(">>> Group Chat with ")
+            || (head.starts_with("Date: ")
+                && (has("\nOriginal Post Link: ") || has("\nLink: https://www.tiktok"))))
         .then_some("TikTok"),
         Format::Google => {
             let product =

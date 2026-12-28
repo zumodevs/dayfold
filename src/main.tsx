@@ -33,6 +33,9 @@ import {
   Logo,
   Brand,
   Busy,
+  Skeleton,
+  Still,
+  useStill,
   errorText,
   Tabs,
   toTop,
@@ -66,6 +69,12 @@ function Root() {
   const [lang, language] = useState<Lang>(
     (localStorage.lang ?? navigator.language).startsWith("fr") ? "fr" : "en",
   );
+  // Windows can turn animations off. The choice made here wins over the system.
+  const [still, calm] = useState(
+    localStorage.motion
+      ? localStorage.motion === "off"
+      : matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const [dark, theme] = useState(
     localStorage.theme
       ? localStorage.theme === "dark"
@@ -74,33 +83,37 @@ function Root() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.classList.toggle("still", still);
     // The Windows backdrop takes its tint from the window theme.
     if (glass) getCurrentWindow().setTheme(dark ? "dark" : "light");
-  }, [lang, dark]);
+  }, [lang, dark, still]);
   return (
     <Locale.Provider value={lang}>
-      <MotionConfig reducedMotion="user">
-        <App
-          language={(l) => {
-            language(l);
-            localStorage.lang = l;
-          }}
-          dark={dark}
-          toggle={() => {
-            localStorage.theme = dark ? "light" : "dark";
-            const swap = () => {
-              document.documentElement.classList.toggle("dark", !dark);
-              flushSync(() => theme(!dark));
-            };
-            if (
-              "startViewTransition" in document &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches
-            )
-              document.startViewTransition(swap);
-            else swap();
-          }}
-        />
-      </MotionConfig>
+      <Still.Provider value={still}>
+        <MotionConfig reducedMotion={still ? "always" : "never"}>
+          <App
+            move={(on) => {
+              localStorage.motion = on ? "on" : "off";
+              calm(!on);
+            }}
+            language={(l) => {
+              language(l);
+              localStorage.lang = l;
+            }}
+            dark={dark}
+            toggle={() => {
+              localStorage.theme = dark ? "light" : "dark";
+              const swap = () => {
+                document.documentElement.classList.toggle("dark", !dark);
+                flushSync(() => theme(!dark));
+              };
+              if ("startViewTransition" in document && !still)
+                document.startViewTransition(swap);
+              else swap();
+            }}
+          />
+        </MotionConfig>
+      </Still.Provider>
     </Locale.Provider>
   );
 }
@@ -117,12 +130,15 @@ function App({
   language,
   dark,
   toggle,
+  move,
 }: {
   language: (l: Lang) => void;
   dark: boolean;
   toggle: () => void;
+  move: (on: boolean) => void;
 }) {
-  const { t } = useText();
+  const { t } = useText(),
+    still = useStill();
   const [info, locate] = useState<[string, boolean]>(),
     [mode, start] = useState<"locked" | "demo" | "vault">(
       desktop ? "locked" : "demo",
@@ -471,7 +487,11 @@ function App({
                 </button>
               </div>
             ) : !data ? (
-              <Busy />
+              annual ? (
+                <Skeleton />
+              ) : (
+                <Busy />
+              )
             ) : annual && !data.s.first ? (
               <section className="blank rise">
                 <FolderOpen />
@@ -547,6 +567,15 @@ function App({
                     onChange={toggle}
                   />
                 </label>
+                <label className="choice">
+                  {t("Animations", "Animations")}
+                  <input
+                    type="checkbox"
+                    className="ml-auto"
+                    checked={!still}
+                    onChange={(e) => move(e.target.checked)}
+                  />
+                </label>
                 <h2>{t("Shortcuts", "Raccourcis")}</h2>
                 <div className="choice">
                   {t("Search", "Rechercher")}
@@ -568,7 +597,7 @@ function App({
                     "Dates et heures en UTC, sauf dans Votre semaine. Les comparaisons utilisent uniquement les données importées de l’année civile précédente.",
                   )}
                 </p>
-                <p>Dayfold 0.4.0 · MIT</p>
+                <p>Dayfold 0.4.2 · MIT</p>
                 <button className="outline" onClick={leave}>
                   {demo
                     ? t("Exit demo", "Quitter la démo")

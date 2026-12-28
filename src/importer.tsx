@@ -6,12 +6,10 @@ import {
   ArrowRight,
   Check,
   FolderSearch,
-  LoaderCircle,
   RotateCw,
   Upload,
 } from "lucide-react";
 import { Count } from "./charts";
-import { sheets } from "./chrome";
 import {
   desktop,
   discover,
@@ -23,7 +21,7 @@ import {
   type Source,
 } from "./model";
 import { platforms } from "./platforms";
-import { Brand, errorText, Modal, useText } from "./ui";
+import { Bar, Brand, errorText, Modal, Sheets, Spin, useText } from "./ui";
 type Progress = {
   bytes: number;
   total: number;
@@ -59,31 +57,6 @@ function join(a: Progress, b: Progress): Progress {
     first: [a.first, b.first].filter(Boolean).sort()[0] ?? "",
     last: [a.last, b.last].sort()[1],
   };
-}
-/** The logo at work: its sheets lift in turn while something is read. */
-function Sheets({ busy }: { busy: boolean }) {
-  return (
-    <svg className="sheetsIcon" viewBox="0 0 64 64" aria-hidden>
-      {sheets.map((d, i) => (
-        <motion.path
-          key={d}
-          d={d}
-          fill={["#ffbd96", "#ff9358", "#f4551c"][i]}
-          animate={busy ? { y: [0, (i - 2) * 5 - 2, 0] } : { y: 0 }}
-          transition={
-            busy
-              ? {
-                  duration: 1.3,
-                  repeat: Infinity,
-                  delay: (2 - i) * 0.12,
-                  ease: "easeInOut",
-                }
-              : { type: "spring", stiffness: 200, damping: 18 }
-          }
-        />
-      ))}
-    </svg>
-  );
 }
 export function Importer({
   demo,
@@ -243,6 +216,8 @@ export function Importer({
     counts = p ? join(sum, p).counts : sum.counts,
     done = phase === "report",
     share = p?.total ? p.bytes / p.total : 0,
+    // The file is read. Its records are being written to the vault.
+    saving = share >= 1,
     reading = found.find((f) => f.id === current);
   const label = {
     idle: demo
@@ -279,7 +254,11 @@ export function Importer({
           "Pick an app to see how to get its export, or drop a file anywhere in the window.",
           "Choisissez une appli pour voir comment obtenir son export, ou déposez un fichier n’importe où dans la fenêtre.",
         ),
-    import: t("new entries", "nouvelles entrées"),
+    import:
+      t("new entries", "nouvelles entrées") +
+      (saving
+        ? t(" · saving to your vault", " · enregistrement dans le coffre")
+        : ""),
     report:
       number(sum.duplicates) +
       t(" duplicates · ", " doublons · ") +
@@ -412,7 +391,7 @@ export function Importer({
           {risks === undefined ? (
             <div>
               <small>{t("Sensitive data", "Données sensibles")}</small>
-              <LoaderCircle size={18} className="animate-spin" />
+              <Spin />
             </div>
           ) : (
             <button
@@ -477,7 +456,7 @@ export function Importer({
                       </small>
                     </span>
                     {current === f.id ? (
-                      <LoaderCircle size={18} className="animate-spin" />
+                      <Spin />
                     ) : f.done ? (
                       <Check size={18} />
                     ) : (
@@ -495,10 +474,9 @@ export function Importer({
         )
       )}
       {busy && (
-        <progress
-          aria-label={t("Import progress", "Progression de l’import")}
-          value={p?.bytes ?? 0}
-          max={p?.total || 1}
+        <Bar
+          label={t("Import progress", "Progression de l’import")}
+          value={p && !saving ? share : undefined}
         />
       )}
       {notice && <p role="alert">{notice}</p>}

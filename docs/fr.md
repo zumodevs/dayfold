@@ -16,7 +16,7 @@ Lancez le setup puis ouvrez Dayfold depuis le menu Démarrer. L’installation s
 
 Dayfold est le nouveau nom d’OwnHistory. L’identifiant interne et le dossier du coffre restent identiques. Fermez l’ancienne version avant d’ouvrir Dayfold. Les deux noms peuvent apparaître dans les applications installées de Windows.
 
-La version 0.4.0 cible Windows x64. L’installateur est **non signé**. Vérifiez sa provenance et comparez la sortie de la commande suivante au fichier SHA256SUMS.txt de la même distribution. Un condensat fourni avec l’exécutable permet de contrôler l’intégrité du fichier. Il ne prouve pas l’identité de l’éditeur.
+La version 0.4.2 cible Windows x64. L’installateur est **non signé**. Vérifiez sa provenance et comparez la sortie de la commande suivante au fichier SHA256SUMS.txt de la même distribution. Un condensat fourni avec l’exécutable permet de contrôler l’intégrité du fichier. Il ne prouve pas l’identité de l’éditeur.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 .\Dayfold-Setup.exe

@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import {
   motion,
-  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { desktop } from "./model";
-import { useText } from "./ui";
+import { useStill, useText } from "./ui";
 
 /** Window buttons drawn by the app. The native title bar is disabled. */
 export function WindowControls() {
@@ -73,8 +72,8 @@ export const sheets = [
  * The logo as sheets of glass standing in the window itself.
  * They rise one after the other, then close as `open` reaches zero.
  */
-export function Fold({ open }: { open: number }) {
-  const still = useReducedMotion(),
+export function Fold({ open, busy }: { open: number; busy?: boolean }) {
+  const still = useStill(),
     x = useSpring(0, { stiffness: 60, damping: 16 }),
     y = useSpring(0, { stiffness: 60, damping: 16 });
   useEffect(() => {
@@ -87,7 +86,7 @@ export function Fold({ open }: { open: number }) {
     return () => window.removeEventListener("pointermove", move);
   }, [still]);
   return (
-    <div className="fold" aria-hidden>
+    <div className={"fold" + (busy ? " work" : "")} aria-hidden>
       <motion.div layoutId="mark">
         <svg viewBox="0 0 64 64">
           <defs>

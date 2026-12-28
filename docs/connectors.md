@@ -13,7 +13,7 @@ Dayfold reads manual portability exports. No platform login, OAuth grant, sessio
 | [WhatsApp](../src-tauri/src/connectors/whatsapp.rs) | _chat.txt from iOS, or a .txt with “WhatsApp” in its name from Android. | Day and month order is inferred per file. When every date is ambiguous, 12-hour files are read month first and others day first. Notices without a sender are ignored. |
 | [Telegram](../src-tauri/src/connectors/telegram.rs) | result.json, full account or single chat. | Service messages are ignored. |
 | [Snapchat](../src-tauri/src/connectors/snapchat.rs) | json/chat_history.json, current and older layouts. | Saved chats only. |
-| [TikTok](../src-tauri/src/connectors/tiktok.rs) | user_data_tiktok.json or user_data.json. Lists are located by key. | Direct messages, watch history and comments. |
+| [TikTok](../src-tauri/src/connectors/tiktok.rs) | user_data_tiktok.json or user_data.json, with lists located by key. Also the TXT export: Direct Messages.txt, Group Chat.txt, Comments.txt and Watch History.txt, in a ZIP or gathered in one JSON file. | Direct messages, group chats (TXT only), watch history and comments. |
 | [Netflix](../src-tauri/src/connectors/netflix.rs) | ViewingActivity.csv from the full data request. | All profiles together. Trailers are skipped. |
 | [Reddit](../src-tauri/src/connectors/reddit.rs) | comments.csv, posts.csv, messages.csv, messages_archive.csv, chat_history.csv. | Votes and saved items are omitted. |
 | [X](../src-tauri/src/connectors/x.rs) | tweets.js, tweet.js, direct-messages.js, direct-messages-group.js and their numbered parts. | Members are numbers in the archive. |

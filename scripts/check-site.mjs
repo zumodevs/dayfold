@@ -31,10 +31,10 @@ try {
   assert.equal(targets[0], targets[1]);
   if (
     existsSync(
-      "src-tauri/target/release/bundle/nsis/Dayfold_0.4.0_x64-setup.exe",
+      "src-tauri/target/release/bundle/nsis/Dayfold_0.4.2_x64-setup.exe",
     )
   )
-    assert(targets[0].endsWith("Dayfold_0.4.0_x64-setup.exe"));
+    assert(targets[0].endsWith("Dayfold_0.4.2_x64-setup.exe"));
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: "site-dist/website.png" });
   for (const view of ["search", "timeline", "wrapped", "overview"]) {

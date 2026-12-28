@@ -69,7 +69,10 @@ fn import_search_duplicate_delete() {
         .len(),
         1
     );
-    assert!(store::summary(&db, "2025".into()).unwrap().first.is_some());
+    assert!(summary::summary(&db, "2025".into())
+        .unwrap()
+        .first
+        .is_some());
     let mut csv = vec![];
     assert_eq!(store::export(&db, Query::default(), &mut csv).unwrap(), 5);
     assert!(String::from_utf8(csv).unwrap().contains("Un café ?"));
@@ -95,7 +98,7 @@ fn unsafe_cancel_and_rollback() {
             &[("ok/messages.json", DISCORD), (file, contents)],
         );
         assert!(ingest(&mut db, &path).is_err());
-        assert!(store::summary(&db, "".into()).unwrap().first.is_none());
+        assert!(summary::summary(&db, "".into()).unwrap().first.is_none());
         assert_eq!(
             connectors::run(&mut db, &path, &AtomicBool::new(true), &|_| {}).unwrap_err(),
             "cancelled"
@@ -131,7 +134,7 @@ fn cancel_after_first_member_and_read_index() {
         stop.store(true, Ordering::Relaxed)
     });
     assert_eq!(result.unwrap_err(), "cancelled");
-    assert!(store::summary(&db, "".into()).unwrap().first.is_none());
+    assert!(summary::summary(&db, "".into()).unwrap().first.is_none());
     assert_eq!(ingest(&mut db, &path).unwrap().added, 3);
     let result = store::search(
         &db,
@@ -410,6 +413,87 @@ fn telegram_snapchat_tiktok() {
     );
 }
 #[test]
+fn tiktok_text_export() {
+    let direct = ">>> Chat History with noa::\n\n2025-03-02 10:00:00 UTC noa: lol\nsecond: line\n2025-03-02 10:01:00 UTC me.1: \n\n>>> Chat History with ::\n\n2025-03-02 11:00:00 UTC : hello\n";
+    let group = ">>> Group Chat with trip_1\n\n2025-03-04 10:00:00 UTC noa: ready\n";
+    let notes = "Date: 2025-03-03 10:00:00 UTC\nComment: nice: one\nSticker: N/A\nOriginal Post Link: https://www.tiktok.com/@1/\n\nDate: 2025-03-03 11:00:00 UTC\nSticker: x\nOriginal Post Link: https://www.tiktok.com/@1/\n";
+    let watch =
+        "Date: 2025-03-01 10:00:00 UTC\r\nLink: https://www.tiktokv.com/share/video/1/\r\n\r\n";
+    let official = r#"{"Watch History":{"VideoList":[{"Date":"2025-03-01 10:00:00","Link":"https://www.tiktokv.com/share/video/1/"}]},"ChatHistory":{"Chat History with noa:":[{"Date":"2025-03-02 10:00:00","From":"noa","Content":"lol\nsecond: line"}]}}"#;
+    let wrapped = serde_json::json!({"source": "TikTok", "files": {
+        "Direct Messages/Direct Messages.txt": direct, "Group Chat/Group Chat.txt": group,
+        "Comments/Comments.txt": notes, "Your Activity/Watch History.txt": watch,
+        "Your Activity/Searches.txt": "Date: 2025-03-01 10:00:00 UTC\nSearch Term: x\n"}})
+    .to_string();
+    let (db, p) = load(
+        &[
+            ("TikTok/Direct Messages/Direct Messages.txt", direct),
+            ("TikTok/Group Chat/Group Chat.txt", group),
+            ("TikTok/Comments/Comments.txt", notes),
+            ("TikTok/Your Activity/Watch History.txt", watch),
+            ("a/user_data_tiktok.json", official),
+            ("b/user_data_tiktok.json", &wrapped),
+        ],
+        "tiktok-text",
+    );
+    // The three versions of the export hold the same records.
+    assert_eq!((p.added, p.duplicates), (7, 9));
+    let rows = all(&db);
+    let find = |s: &str| rows.iter().find(|r| r.body.starts_with(s)).unwrap();
+    assert_eq!(find("lol").body, "lol\nsecond: line");
+    assert_eq!(find("lol").person, "noa");
+    assert_eq!(find("hello").title, "TikTok");
+    assert_eq!(
+        (find("ready").title.as_str(), find("ready").person.as_str()),
+        ("trip_1", "")
+    );
+    assert_eq!(find("nice").body, "nice: one");
+    assert_eq!(find("https").kind, "watch");
+}
+/// Counts only. Run with DAYFOLD_SAMPLE set to a real export. Nothing is written to disk.
+#[test]
+#[ignore]
+fn sample() {
+    let path = PathBuf::from(std::env::var("DAYFOLD_SAMPLE").unwrap());
+    let mut db = db();
+    let start = std::time::Instant::now();
+    let p = ingest(&mut db, &path).unwrap();
+    println!(
+        "added {} duplicates {} skipped {} {:?} in {:?}",
+        p.added,
+        p.duplicates,
+        p.skipped,
+        p.counts,
+        start.elapsed()
+    );
+    let time = |name: &str, f: &dyn Fn()| {
+        let start = std::time::Instant::now();
+        f();
+        println!("time {name} {:?}", start.elapsed());
+    };
+    time("summary", &|| {
+        drop(summary::summary(&db, String::new()).unwrap())
+    });
+    for q in ["", "salut", "zzzzqq"] {
+        time("search", &|| {
+            let q = Query {
+                q: q.into(),
+                ..Default::default()
+            };
+            drop(store::search(&db, q, 0).unwrap())
+        });
+    }
+    time("people", &|| drop(store::people(&db).unwrap()));
+    time("scan", &|| drop(store::scan(&db).unwrap()));
+    let mut q = db
+        .prepare("SELECT kind, count(*) FROM events GROUP BY kind")
+        .unwrap();
+    let rows = q
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))
+        .unwrap();
+    rows.for_each(|r| println!("{:?}", r.unwrap()));
+}
+#[test]
 fn google_netflix_reddit_x() {
     let (db, p) = load(
         &[
@@ -618,4 +702,163 @@ fn deleting_a_platform_forgets_its_files() {
     assert!(store::imported(&db, "a").unwrap());
     store::erase(&mut db, "Discord").unwrap();
     assert!(!store::imported(&db, "a").unwrap());
+}
+/// Timings on disk. DAYFOLD_BENCH names a vault that is created when missing.
+#[test]
+#[ignore]
+fn bench() {
+    let file = PathBuf::from(std::env::var("DAYFOLD_BENCH").unwrap());
+    let fresh = !file.exists();
+    let clock = std::time::Instant::now();
+    let mut db = store::open(&file, "only for tests 123").unwrap();
+    println!("time open {:?}", clock.elapsed());
+    if fresh {
+        let clock = std::time::Instant::now();
+        let path = PathBuf::from(std::env::var("DAYFOLD_SAMPLE").unwrap());
+        let p = ingest(&mut db, &path).unwrap();
+        println!("time import {} {:?}", p.added, clock.elapsed());
+        return;
+    }
+    let time = |name: &str, f: &dyn Fn()| {
+        let clock = std::time::Instant::now();
+        f();
+        println!("time {name} {:?}", clock.elapsed());
+    };
+    for y in ["", "2026", "2025"] {
+        time(&format!("summary {y}"), &|| {
+            drop(summary::summary(&db, y.into()).unwrap())
+        });
+    }
+    time("search", &|| {
+        drop(store::search(&db, Query::default(), 0).unwrap())
+    });
+    if std::env::var("DAYFOLD_CHECK").is_ok() {
+        same(&db);
+    }
+    time("people", &|| drop(store::people(&db).unwrap()));
+    time("scan", &|| drop(store::scan(&db).unwrap()));
+}
+/// The same figures from plain SQL, to check the single pass.
+fn reference(db: &rusqlite::Connection, year: &str) -> Result<summary::Summary> {
+    use rusqlite::OptionalExtension;
+    use store::Checked;
+    use summary::{Day, Rank, Summary};
+    let years = store::collect(
+        db,
+        "SELECT DISTINCT substr(date,1,4) FROM events ORDER BY 1 DESC",
+        [],
+        |r| r.get(0),
+    )?;
+    let end = format!("{year}~");
+    let days = store::collect(
+        db,
+        "SELECT substr(date,1,10), source, kind, count(*),
+            CASE WHEN count(ms)=count(*) THEN sum(ms) END,
+            count(DISTINCT CASE WHEN kind='message' AND thread NOT LIKE 'loose-%' THEN thread END)
+         FROM events WHERE date>=? AND date<? GROUP BY 1,2,3 ORDER BY 1",
+        rusqlite::params![year, end],
+        |r| {
+            Ok(Day {
+                day: r.get(0)?,
+                source: r.get(1)?,
+                kind: r.get(2)?,
+                n: r.get(3)?,
+                ms: r.get(4)?,
+                threads: r.get(5)?,
+            })
+        },
+    )?;
+    let hours = store::collect(
+        db,
+        "SELECT CAST(strftime('%w',date,'localtime') AS INTEGER),
+            CAST(strftime('%H',date,'localtime') AS INTEGER), count(*)
+         FROM events WHERE date>=? AND date<? GROUP BY 1,2",
+        rusqlite::params![year, end],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    // A conversation can span days, so daily totals cannot be summed.
+    let threads = db
+        .query_row(
+            "SELECT count(*) FROM (SELECT DISTINCT source,thread FROM events
+          WHERE date>=? AND date<? AND kind='message' AND thread NOT LIKE 'loose-%')",
+            rusqlite::params![year, end],
+            |r| r.get(0),
+        )
+        .db()?;
+    let rank = |kind: &str| {
+        store::collect(
+            db,
+            "SELECT author,count(*) FROM events
+         WHERE kind=? AND date>=? AND date<? AND author!=''
+         GROUP BY author ORDER BY 2 DESC,1 LIMIT 5",
+            rusqlite::params![kind, year, end],
+            |r| {
+                Ok(Rank {
+                    name: r.get(0)?,
+                    n: r.get(1)?,
+                })
+            },
+        )
+    };
+    let first = db
+        .query_row(
+            "SELECT * FROM events WHERE date>=? AND date<? ORDER BY date,id LIMIT 1",
+            rusqlite::params![year, end],
+            store::Entry::read,
+        )
+        .optional()
+        .db()?;
+    Ok(Summary {
+        years,
+        days,
+        hours,
+        threads,
+        artists: rank("play")?,
+        channels: rank("watch")?,
+        first,
+    })
+}
+fn same(db: &rusqlite::Connection) {
+    let all = summary::summary(db, String::new()).unwrap();
+    for y in all.years.iter().map(String::as_str).chain(["", "1998"]) {
+        let text = |s: summary::Summary| serde_json::to_string(&s).unwrap();
+        let new = text(summary::summary(db, y.into()).unwrap());
+        assert!(
+            new == text(reference(db, y).unwrap()),
+            "figures of {y} differ"
+        );
+    }
+}
+#[test]
+fn figures_follow_the_records() {
+    let mut db = db();
+    same(&db);
+    let kept = |db: &rusqlite::Connection| {
+        db.query_row("SELECT count(*) FROM figures", [], |r| r.get::<_, i64>(0))
+            .unwrap()
+    };
+    let path = archive(
+        "figures",
+        &[
+            ("conversations.json", CHAT),
+            ("Spotify/StreamingHistory_music_0.json", MUSIC),
+            ("Messages/c12/messages.json", DISCORD),
+        ],
+    );
+    ingest(&mut db, &path).unwrap();
+    // The import leaves them ready.
+    assert!(kept(&db) > 1);
+    same(&db);
+    let more = archive(
+        "figures-more",
+        &[(
+            "user_data_tiktok.json",
+            r#"{"VideoList":[],"CommentsList":[{"date":"2024-02-29 23:59:00","comment":"nice"}],
+            "ChatHistory":{"Chat History with noa:":[{"Date":"2025-03-02 10:20:00","From":"noa","Content":"lol"}]}}"#,
+        )],
+    );
+    ingest(&mut db, &more).unwrap();
+    same(&db);
+    store::erase(&mut db, "Spotify").unwrap();
+    same(&db);
 }

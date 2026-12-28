@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod connectors;
 mod store;
+mod summary;
 #[cfg(test)]
 mod tests;
 use connectors::{find, Progress};
@@ -74,9 +75,9 @@ async fn lock(v: State<'_, Vault>) -> Result<()> {
     .await
 }
 #[tauri::command]
-async fn summary(v: State<'_, Vault>, year: String) -> Result<store::Summary> {
+async fn summary(v: State<'_, Vault>, year: String) -> Result<summary::Summary> {
     let v = v.inner().clone();
-    worker(move || v.with(|db| store::summary(db, year))).await
+    worker(move || v.with(|db| summary::summary(db, year))).await
 }
 #[tauri::command]
 async fn search(v: State<'_, Vault>, query: store::Query, anchor: i64) -> Result<store::Page> {
