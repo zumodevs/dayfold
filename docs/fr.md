@@ -2,7 +2,11 @@
 
 **Votre vie numérique vous appartient.** Réunissez 15 applis sur votre ordinateur, retrouvez un message, repérez les secrets oubliés et récupérez le tout en CSV, sans compte Dayfold, publicité, télémétrie ou abonnement.
 
-[Télécharger](https://github.com/zumodevs/dayfold/releases/latest) · [Voir le trailer avec le son](trailer/dayfold-trailer-fr.mp4)
+<a href="https://github.com/zumodevs/dayfold/releases/latest/download/Dayfold-Setup.exe"><img src="download-fr.png" height="92" alt="Télécharger Dayfold pour Windows"></a>
+
+**Cliquez sur le bouton bleu, ouvrez le fichier téléchargé, et c’est prêt.** Aucun compte GitHub nécessaire.
+
+[Voir le trailer avec le son](trailer/dayfold-trailer-fr.mp4)
 
 ![Aperçu de la démonstration en français](screenshots/overview-fr.png)
 
@@ -10,7 +14,7 @@
 
 **Aucun domaine, serveur ou compte GitHub n’est nécessaire pour utiliser Dayfold.** Les exports et le coffre restent sur votre ordinateur.
 
-Dans [**Releases**](https://github.com/zumodevs/dayfold/releases/latest), téléchargez **Dayfold-Setup.exe**. Le ZIP intitulé « Source code » contient uniquement le code source.
+[**Téléchargez Dayfold-Setup.exe**](https://github.com/zumodevs/dayfold/releases/latest/download/Dayfold-Setup.exe), puis ouvrez-le depuis votre dossier Téléchargements.
 
 Lancez le setup puis ouvrez Dayfold depuis le menu Démarrer. L’installation se fait pour votre session, sans droits administrateur. Windows 10 ou 11 et WebView2 sont requis. Le coffre reste dans votre profil Windows lors d’une mise à jour.
 

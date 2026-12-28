@@ -4,7 +4,11 @@
 
 **Your digital life belongs to you.**
 
-[**Download**](https://github.com/zumodevs/dayfold/releases/latest) · [Watch the trailer with sound](docs/trailer/dayfold-trailer-en.mp4) · [Français](docs/fr.md)
+<a href="https://github.com/zumodevs/dayfold/releases/latest/download/Dayfold-Setup.exe"><img src="docs/download-en.png" height="92" alt="Download Dayfold for Windows"></a>
+
+**Click the blue button, open the downloaded file, and you are done.** No GitHub account needed.
+
+[Watch the trailer with sound](docs/trailer/dayfold-trailer-en.mp4) · [Français](docs/fr.md) · [All versions](https://github.com/zumodevs/dayfold/releases)
 
 [![Dayfold trailer. Real interface, fictional data.](docs/trailer/preview.webp)](docs/trailer/dayfold-trailer-en.mp4)
 
@@ -14,9 +18,9 @@ Dayfold is a local desktop app that brings 15 apps into one private archive. Fin
 
 ## Windows quick start
 
-Open [**Releases**](https://github.com/zumodevs/dayfold/releases/latest) and download **Dayfold-Setup.exe**. The automatic source code ZIP is for developers.
+[**Download Dayfold-Setup.exe**](https://github.com/zumodevs/dayfold/releases/latest/download/Dayfold-Setup.exe), then open it from your Downloads folder.
 
-1. This preview is unsigned, so Windows may show a warning. Compare the SHA-256 with SHA256SUMS.txt in the same release.
+1. This preview is unsigned, so Windows may show a warning. Compare the SHA-256 with SHA256SUMS.txt in the [same release](https://github.com/zumodevs/dayfold/releases/latest).
 2. Run the setup and open Dayfold from the Start menu. Windows 10 or 11 with WebView2 is required.
 3. Try the built-in demo or create your own local vault. GitHub only distributes the software. You can disconnect before importing personal files.
 
